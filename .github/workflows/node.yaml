@@ -40,12 +40,12 @@ jobs:
           - os: ubuntu-latest
             arch: arm
             docker-arch: linux/arm/v7
-            docker-image: node:20-bullseye
+            docker-image: node:22-bullseye
           # linux-musl
           - os: ubuntu-latest
             arch: x64
             docker-arch: linux/amd64
-            docker-image: node:20-alpine
+            docker-image: node:22-alpine
             libc: musl
 
     steps:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           architecture: ${{ matrix.arch }}
-          node-version: '20.x'
+          node-version: '22.x'
 
       - name: run tests
         if: ${{ !matrix.docker-arch }}
