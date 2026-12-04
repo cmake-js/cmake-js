@@ -1,0 +1,106 @@
+'use strict'
+
+const assert = require('assert')
+const crypto = require('crypto')
+const fs = require('fs')
+const http = require('http')
+const os = require('os')
+const path = require('path')
+const tar = require('tar')
+const Downloader = require('../../lib/downloader')
+
+const HEADER = '#define NAPI_VERSION 9\n'
+
+// The same options lib/dist.js passes when it downloads the node headers
+function distOptions(cwd, hash, sum) {
+	return {
+		hash: hash,
+		sum: sum,
+		cwd: cwd,
+		strip: 1,
+		filter: function (entryPath) {
+			const ext = path.extname(entryPath)
+			return ext && ext.toLowerCase() === '.h'
+		},
+	}
+}
+
+function listFiles(dir) {
+	return fs.readdirSync(dir, { recursive: true })
+}
+
+describe('downloader', function () {
+	let workDir
+	let server
+	let baseUrl
+	let archiveSum
+
+	before(async function () {
+		workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cmake-js-downloader-test-'))
+		const srcDir = path.join(workDir, 'src')
+		fs.mkdirSync(path.join(srcDir, 'node-v1.0.0', 'include', 'node'), { recursive: true })
+		fs.writeFileSync(path.join(srcDir, 'node-v1.0.0', 'include', 'node', 'node_api.h'), HEADER)
+		fs.writeFileSync(path.join(srcDir, 'node-v1.0.0', 'README.md'), 'not a header\n')
+		const archive = path.join(workDir, 'headers.tar.gz')
+		await tar.create({ gzip: true, file: archive, cwd: srcDir }, ['node-v1.0.0'])
+		const body = fs.readFileSync(archive)
+		archiveSum = crypto.createHash('sha256').update(body).digest('hex')
+
+		server = http.createServer(function (req, res) {
+			if (req.url === '/headers.tar.gz') {
+				res.writeHead(200, { 'content-type': 'application/gzip', 'content-length': body.length })
+				res.end(body)
+			} else {
+				res.writeHead(404)
+				res.end()
+			}
+		})
+		await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+		baseUrl = 'http://127.0.0.1:' + server.address().port
+	})
+
+	after(async function () {
+		if (server) {
+			await new Promise((resolve) => server.close(resolve))
+		}
+		fs.rmSync(workDir, { recursive: true, force: true })
+	})
+
+	function freshDest(name) {
+		const dest = path.join(workDir, name)
+		fs.mkdirSync(dest)
+		return dest
+	}
+
+	it('should extract a tgz after the checksum matches', async function () {
+		const dest = freshDest('match')
+		const sum = await new Downloader().downloadTgz(baseUrl + '/headers.tar.gz', distOptions(dest, 'sha256', archiveSum))
+		assert.strictEqual(sum, archiveSum)
+		assert.strictEqual(fs.readFileSync(path.join(dest, 'include', 'node', 'node_api.h'), 'utf8'), HEADER)
+		assert.strictEqual(fs.existsSync(path.join(dest, 'README.md')), false)
+	})
+
+	it('should extract a tgz when no hash is requested', async function () {
+		const dest = freshDest('nohash')
+		const sum = await new Downloader().downloadTgz(baseUrl + '/headers.tar.gz', distOptions(dest, null))
+		assert.strictEqual(sum, undefined)
+		assert.strictEqual(fs.readFileSync(path.join(dest, 'include', 'node', 'node_api.h'), 'utf8'), HEADER)
+	})
+
+	it('should not write anything when the checksum does not match', async function () {
+		const dest = freshDest('mismatch')
+		await assert.rejects(
+			new Downloader().downloadTgz(baseUrl + '/headers.tar.gz', distOptions(dest, 'sha256', '0'.repeat(64))),
+			/SHA256 sum of download .* mismatch/,
+		)
+		// Give any extraction still in flight time to write, so a late write is caught
+		await new Promise((resolve) => setTimeout(resolve, 200))
+		assert.deepStrictEqual(listFiles(dest), [])
+	})
+
+	it('should not write anything when the download fails', async function () {
+		const dest = freshDest('notfound')
+		await assert.rejects(new Downloader().downloadTgz(baseUrl + '/missing.tar.gz', distOptions(dest, 'sha256')))
+		assert.deepStrictEqual(listFiles(dest), [])
+	})
+})
