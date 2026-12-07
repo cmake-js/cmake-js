@@ -26,63 +26,61 @@ cmake-js --help
 ```
 
 ```
-Usage: cmake-js [<command>] [options]
+Usage: cmake-js [<command>] [options] [-- <extra cmake arguments>]
 
-Commands:
-  cmake-js install                Install Node.js distribution files if needed
-  cmake-js configure              Configure CMake project
-  cmake-js print-configure        Print the configuration command
-  cmake-js print-cmakejs-src      Print the value of the CMAKE_JS_SRC variable
-  cmake-js print-cmakejs-include  Print the value of the CMAKE_JS_INC variable
-  cmake-js print-cmakejs-lib      Print the value of the CMAKE_JS_LIB variable
-  cmake-js build                  Build the project (will configure first if
-                                  required)
-  cmake-js print-build            Print the build command
-  cmake-js clean                  Clean the project directory
-  cmake-js print-clean            Print the clean command
-  cmake-js reconfigure            Clean the project directory then configure the
-                                  project
-  cmake-js rebuild                Clean the project directory then build the
-                                  project
-  cmake-js compile                Build the project, and if build fails, try a
-                                  full rebuild
+Commands (default is build):
+  install                Install Node.js distribution files if needed
+  configure              Configure CMake project
+  print-configure        Print the configuration command
+  print-cmakejs-src      Print the value of the CMAKE_JS_SRC variable
+  print-cmakejs-include  Print the value of the CMAKE_JS_INC variable
+  print-cmakejs-lib      Print the value of the CMAKE_JS_LIB variable
+  build                  Build the project (will configure first if required)
+  print-build            Print the build command
+  clean                  Clean the project directory
+  print-clean            Print the clean command
+  reconfigure            Clean the project directory then configure the project
+  rebuild                Clean the project directory then build the project
+  compile                Build the project, and if build fails, try a full
+                         rebuild
 
 Options:
-      --version          Show version number                           [boolean]
-  -h, --help             Show help                                     [boolean]
-  -l, --log-level        set log level (silly, verbose, info, http, warn,
-                         error), default is info                        [string]
-  -d, --directory        specify CMake project's directory (where CMakeLists.txt
-                         located)                                       [string]
-  -D, --debug            build debug configuration                     [boolean]
-  -B, --config           specify build configuration (Debug, RelWithDebInfo,
-                         Release), will ignore '--debug' if specified   [string]
-  -c, --cmake-path       path of CMake executable                       [string]
-  -m, --prefer-make      use Unix Makefiles even if Ninja is available (Posix)
-                                                                       [boolean]
-  -x, --prefer-xcode     use Xcode instead of Unix Makefiles           [boolean]
-  -g, --prefer-gnu       use GNU compiler instead of default CMake compiler, if
-                         available (Posix)                             [boolean]
-  -G, --generator        use specified generator                        [string]
-  -t, --toolset          use specified toolset                          [string]
-  -A, --platform         use specified platform name                    [string]
-  -T, --target           only build the specified target                [string]
-  -C, --prefer-clang     use Clang compiler instead of default CMake compiler,
-                         if available (Posix)                          [boolean]
-      --cc               use the specified C compiler                   [string]
-      --cxx              use the specified C++ compiler                 [string]
-  -r, --runtime          the runtime to use                             [string]
-  -v, --runtime-version  the runtime version to use                     [string]
-  -a, --arch             the architecture to build in                   [string]
-  -p, --parallel         the number of threads cmake can use            [number]
-      --CD               Custom argument passed to CMake in format:
-                         -D<your-arg-here>                              [string]
-  -i, --silent           Prevents CMake.js to print to the stdio       [boolean]
-  -O, --out              Specify the output directory to compile to, default is
-                         projectRoot/build                              [string]
-      --cache-dir        Specify the directory to cache downloaded headers and
-                         libraries in, default is the platform cache directory
-                                                                        [string]
+  -h, --help                     show this screen
+      --version                  show the version number
+  -l, --log-level <value>        set log level (silly, verbose, info, http,
+                                 warn, error), default is info
+  -d, --directory <value>        specify CMake project's directory (where
+                                 CMakeLists.txt located)
+  -D, --debug                    build debug configuration
+  -B, --config <value>           specify build configuration (Debug,
+                                 RelWithDebInfo, Release), will ignore '--debug'
+                                 if specified
+  -c, --cmake-path <value>       path of CMake executable
+  -m, --prefer-make              use Unix Makefiles even if Ninja is available
+                                 (Posix)
+  -x, --prefer-xcode             use Xcode instead of Unix Makefiles
+  -g, --prefer-gnu               use GNU compiler instead of default CMake
+                                 compiler, if available (Posix)
+  -G, --generator <value>        use specified generator
+  -t, --toolset <value>          use specified toolset
+  -A, --platform <value>         use specified platform name
+  -T, --target <value>           only build the specified target
+  -C, --prefer-clang             use Clang compiler instead of default CMake
+                                 compiler, if available (Posix)
+      --cc <value>               use the specified C compiler
+      --cxx <value>              use the specified C++ compiler
+  -r, --runtime <value>          the runtime to use
+  -v, --runtime-version <value>  the runtime version to use
+  -a, --arch <value>             the architecture to build in
+  -p, --parallel <number>        the number of threads cmake can use
+      --CD <value>               set a CMake variable, as --CD<name>=<value> or
+                                 --CD <name>=<value>
+  -i, --silent                   Prevents CMake.js to print to the stdio
+  -O, --out <value>              Specify the output directory to compile to,
+                                 default is projectRoot/build
+      --cache-dir <value>        Specify the directory to cache downloaded
+                                 headers and libraries in, default is the
+                                 platform cache directory
 ```
 
 **Requirements:**
