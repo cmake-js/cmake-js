@@ -184,6 +184,16 @@ describe('downloader', function () {
 		assert.strictEqual(fs.existsSync(dest + '.' + process.pid + '.tmp'), false)
 	})
 
+	it('should accept a path in place of the options', async function () {
+		const dest = path.join(freshDest('file-string'), 'node.lib')
+		await new Downloader().downloadFile(baseUrl + '/headers.tar.gz', dest)
+		assert.strictEqual(fs.existsSync(dest), true)
+
+		const destDir = freshDest('tgz-string')
+		await new Downloader().downloadTgz(baseUrl + '/headers.tar.gz', destDir)
+		assert.strictEqual(fs.existsSync(path.join(destDir, 'node-v1.0.0', 'README.md')), true)
+	})
+
 	it('should not write through a symlink at the temporary file path', async function () {
 		const dir = freshDest('file-symlink')
 		const dest = path.join(dir, 'node.lib')
