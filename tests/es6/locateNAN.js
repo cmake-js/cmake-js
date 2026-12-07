@@ -43,7 +43,7 @@ describe('locateNAN', function () {
 
 	it('should stop at the root of the filesystem', async function () {
 		// Pretend every directory (including the root) has a package.json, but nan is nowhere to be found
-		const fs = require('fs-extra')
+		const fs = require('fs/promises')
 		const originalStat = fs.stat
 		fs.stat = async (p) => {
 			if (path.basename(p) === 'package.json') return { isFile: () => true, isDirectory: () => false }

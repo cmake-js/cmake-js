@@ -3,7 +3,7 @@ const assert = require('assert')
 const lib = require('../../')
 const BuildSystem = lib.BuildSystem
 const path = require('path')
-const fs = require('fs-extra')
+const fs = require('fs/promises')
 
 const testCases = {
 	buildPrototypeWithDirectoryOption: async function (options) {
