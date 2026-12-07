@@ -74,7 +74,9 @@ function* generateRuntimeOptions() {
 
 	if (environment.isWin) {
 		yield* generateForArch('x64')
-		yield* generateForArch('ia32')
+		if (!environment.isArm64) {
+			yield* generateForArch('ia32')
+		}
 		yield* generateForArch('arm64')
 	} else {
 		yield* generateForArch()

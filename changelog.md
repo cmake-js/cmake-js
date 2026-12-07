@@ -1,3 +1,9 @@
+# v8.0.1 - 07/12/26
+
+- fix: compatibility with tar v8. The dependency remains `tar@^7`, but tar v8 can now be used via an override/resolution if desired (requires nodejs 22 or later) (Thanks to @aeoess)
+- fix: wait for archive extraction to complete before continuing (Thanks to @aeoess)
+- fix(windows): only locate Visual Studio once per process, speeding up builds
+
 # v8.0.0 - 27/01/26
 
 - feat: require nodejs 20 or later

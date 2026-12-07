@@ -25,7 +25,7 @@ jobs:
           # macos
           - os: macos-15-intel
             arch: x64
-          - os: macos-14
+          - os: macos-15
             arch: arm64
           # linux
           - os: ubuntu-22.04
@@ -40,7 +40,7 @@ jobs:
           - os: ubuntu-latest
             arch: arm
             docker-arch: linux/arm/v7
-            docker-image: node:22-bullseye
+            docker-image: node:22-bookworm
           # linux-musl
           - os: ubuntu-latest
             arch: x64
@@ -69,7 +69,7 @@ jobs:
           npm_config_build_from_source: true
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         if: matrix.docker-arch
       - name: run tests (in docker)
         uses: addnab/docker-run-action@v3
