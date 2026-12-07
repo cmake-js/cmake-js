@@ -115,7 +115,7 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${CMAKE_JS_SRC})
 set_target_properties(${PROJECT_NAME} PROPERTIES PREFIX "" SUFFIX ".node")
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_JS_INC})
 target_link_libraries(${PROJECT_NAME} PRIVATE ${CMAKE_JS_LIB})
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_20)
 
 if(MSVC AND CMAKE_JS_NODELIB_DEF AND CMAKE_JS_NODELIB_TARGET)
   # Generate node.lib
@@ -375,12 +375,13 @@ build environment.
 
 Because you are using CMake, there are many ways to load libraries in your CMakeLists.txt.  
 Various places on the internet and in the CMake docs will suggest various approaches you can take. Common ones are:
-* [conan](https://conan.io/) (This may not work properly currently; we hope to improve support in a future release)
-* [vcpkg](https://vcpkg.io/) (This may not work properly currently; we hope to improve support in a future release)
-* [hunter](https://github.com/cpp-pm/hunter)
-* [CMake ExternalProject](https://cmake.org/cmake/help/latest/module/ExternalProject.html)
-* If on linux, using system libraries from the system package-manager
-* Importing as a git submodule
+
+- [conan](https://conan.io/) (This may not work properly currently; we hope to improve support in a future release)
+- [vcpkg](https://vcpkg.io/) (This may not work properly currently; we hope to improve support in a future release)
+- [hunter](https://github.com/cpp-pm/hunter)
+- [CMake ExternalProject](https://cmake.org/cmake/help/latest/module/ExternalProject.html)
+- If on linux, using system libraries from the system package-manager
+- Importing as a git submodule
 
 We aim to be agnostic about how to use CMake, so it should be possible to use whatever approach you desire.
 
