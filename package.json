@@ -50,8 +50,10 @@
 		"yargs": "^17.7.3"
 	},
 	"devDependencies": {
-		"eslint": "^8.57.1",
-		"eslint-config-prettier": "^9.1.2",
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.16.0",
+		"eslint-config-prettier": "^10.1.9",
+		"globals": "^17.15.0",
 		"mocha": "*",
 		"nan": "^2.30.0",
 		"node-addon-api": "^6.1.0",
