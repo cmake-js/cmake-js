@@ -56,7 +56,7 @@
 		"globals": "^17.15.0",
 		"mocha": "*",
 		"nan": "^2.30.0",
-		"node-addon-api": "^6.1.0",
+		"node-addon-api": "^8.9.2",
 		"prettier": "^3.10.2"
 	},
 	"scripts": {
