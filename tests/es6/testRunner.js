@@ -54,10 +54,14 @@ function* generateRuntimeOptions() {
 		}
 
 		// Latest:
-		yield {
-			runtime: 'nw',
-			runtimeVersion: '0.121.0',
-			arch: arch,
+		// The headers need a newer libstdc++ than the armv7 CI image (bookworm, gcc 12) provides,
+		// and NW.js doesn't ship linux arm builds anyway
+		if (!environment.isArm) {
+			yield {
+				runtime: 'nw',
+				runtimeVersion: '0.121.0',
+				arch: arch,
+			}
 		}
 	}
 
