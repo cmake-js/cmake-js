@@ -80,6 +80,9 @@ Options:
   -i, --silent           Prevents CMake.js to print to the stdio       [boolean]
   -O, --out              Specify the output directory to compile to, default is
                          projectRoot/build                              [string]
+      --cache-dir        Specify the directory to cache downloaded headers and
+                         libraries in, default is the platform cache directory
+                                                                        [string]
 ```
 
 **Requirements:**
@@ -240,6 +243,26 @@ This will print during configure:
 ```
 --- bar
 ```
+
+### Download cache
+
+When building for a runtime (unless using Node-API), CMake.js downloads the headers and libraries for it, and caches them in:
+
+| Platform | Default location                                                    |
+| -------- | ------------------------------------------------------------------- |
+| Linux    | `$XDG_CACHE_HOME/cmake-js`, or `~/.cache/cmake-js` if that is unset |
+| macOS    | `~/Library/Caches/cmake-js`                                         |
+| Windows  | `%LOCALAPPDATA%\cmake-js\Cache`                                     |
+
+The location can be changed with any of the following:
+
+- the `--cache-dir <path>` command line argument (or `cacheDir` option when using the JavaScript API)
+- the `CMAKE_JS_CACHE_DIR` environment variable
+- npm config: `npm config set cmake_js_cache_dir <path>`
+
+A leading `~` is expanded to your home directory.
+
+Before v9, CMake.js used `~/.cmake-js`. To keep using that location, set `CMAKE_JS_CACHE_DIR=~/.cmake-js` or `npm config set cmake_js_cache_dir ~/.cmake-js`. Otherwise, the old directory is no longer used and can be safely deleted.
 
 ### Runtimes
 

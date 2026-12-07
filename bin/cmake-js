@@ -173,6 +173,11 @@ const yargs = require('yargs')(hideBin(process.argv))
 			describe: 'Specify the output directory to compile to, default is projectRoot/build',
 			type: 'string',
 		},
+		'cache-dir': {
+			describe:
+				'Specify the directory to cache downloaded headers and libraries in, default is the platform cache directory',
+			type: 'string',
+		},
 	})
 const argv = yargs.argv
 
@@ -227,6 +232,8 @@ const options = {
 	cMakeOptions: customOptions,
 	silent: argv.i,
 	out: argv.O,
+	// cache_dir is how `cmake_js_cache_dir` from .npmrc arrives
+	cacheDir: argv.cacheDir || argv.cache_dir,
 	config: argv.B,
 	parallel: argv.p,
 	extraCMakeArgs: argv._.slice(1),
