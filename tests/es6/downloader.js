@@ -51,6 +51,12 @@ describe('downloader', function () {
 			if (req.url === '/headers.tar.gz') {
 				res.writeHead(200, { 'content-type': 'application/gzip', 'content-length': body.length })
 				res.end(body)
+			} else if (req.url === '/stall-body') {
+				// Send part of the body, then nothing more
+				res.writeHead(200, { 'content-type': 'application/gzip', 'content-length': body.length })
+				res.write(body.subarray(0, 10))
+			} else if (req.url === '/stall-headers') {
+				// Never respond
 			} else {
 				res.writeHead(404)
 				res.end()
@@ -62,6 +68,8 @@ describe('downloader', function () {
 
 	after(async function () {
 		if (server) {
+			// The stalled requests are still open
+			server.closeAllConnections()
 			await new Promise((resolve) => server.close(resolve))
 		}
 		fs.rmSync(workDir, { recursive: true, force: true })
@@ -106,6 +114,21 @@ describe('downloader', function () {
 		await assert.rejects(new Downloader().downloadTgz(baseUrl + '/missing.tar.gz', distOptions(dest, 'sha256')))
 		assert.deepStrictEqual(listFiles(dest), [])
 		assert.strictEqual(fs.existsSync(dest + '.tgz.' + process.pid + '.tmp'), false)
+	})
+
+	it('should give up when the server stops sending data', async function () {
+		const dest = freshDest('stall-body')
+		const downloader = new Downloader({ downloadTimeout: 300 })
+		await assert.rejects(
+			downloader.downloadTgz(baseUrl + '/stall-body', distOptions(dest, 'sha256', archiveSum)),
+			/stalled/,
+		)
+		assert.deepStrictEqual(listFiles(dest), [])
+	})
+
+	it('should give up when the server never responds', async function () {
+		const downloader = new Downloader({ downloadTimeout: 300 })
+		await assert.rejects(downloader.downloadString(baseUrl + '/stall-headers'), /stalled/)
 	})
 
 	it('should not reuse a stale temporary file from an interrupted download', async function () {
