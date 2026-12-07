@@ -25,7 +25,7 @@ jobs:
           # macos
           - os: macos-15-intel
             arch: x64
-          - os: macos-14
+          - os: macos-15
             arch: arm64
           # linux
           - os: ubuntu-22.04
@@ -40,7 +40,7 @@ jobs:
           - os: ubuntu-latest
             arch: arm
             docker-arch: linux/arm/v7
-            docker-image: node:20-bullseye
+            docker-image: node:20-bookworm
           # linux-musl
           - os: ubuntu-latest
             arch: x64
