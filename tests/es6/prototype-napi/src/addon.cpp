@@ -9,6 +9,7 @@ Napi::Value Mul(const Napi::CallbackInfo &info)
 Napi::Object Init(Napi::Env env, Napi::Object exports)
 {
   exports.Set("mul", Napi::Function::New(env, Mul));
+  return exports;
 }
 
 NODE_API_MODULE(addon_napi, Init)
