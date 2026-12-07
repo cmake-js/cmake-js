@@ -7,7 +7,7 @@ const util = require('util')
 const version = require('../package').version
 const logLevels = ['silly', 'verbose', 'info', 'http', 'warn', 'error']
 
-const npmConfigData = require('rc')('npm')
+const npmConfigData = require('../lib/npmrc')()
 for (const [key, value] of Object.entries(npmConfigData)) {
 	if (key.startsWith('cmake_js_')) {
 		const option = key.substr(9)
