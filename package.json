@@ -36,7 +36,7 @@
 	},
 	"bin": "./bin/cmake-js",
 	"engines": {
-		"node": ">=22.9.0"
+		"node": "^22.22.2 || ^24.15.0 || >=26"
 	},
 	"dependencies": {
 		"debug": "^4.4.3",
@@ -46,7 +46,7 @@
 		"semver": "^7.8.6",
 		"tar": "^8.1.3",
 		"url-join": "^4.0.1",
-		"which": "^6.0.1",
+		"which": "^7.0.0",
 		"yargs": "^18.2.0"
 	},
 	"devDependencies": {
