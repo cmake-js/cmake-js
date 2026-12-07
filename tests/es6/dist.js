@@ -8,7 +8,7 @@ const assert = require('assert')
 const testDownload = process.env.TEST_DOWNLOAD === '1'
 
 describe('dist', function () {
-	it('should download dist files if needed', async function () {
+	it('should download dist files if needed', { timeout: 60 * 1000 }, async function () {
 		const dist = new Dist()
 		if (testDownload) {
 			await fs.remove(dist.internalPath)

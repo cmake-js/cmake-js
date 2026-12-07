@@ -10,6 +10,8 @@ const log = require('../../lib/logger')
 const testRunner = require('./testRunner')
 const testCases = require('./testCases')
 
+const BUILD_TIMEOUT = 5 * 60 * 1000
+
 describe('BuildSystem', function () {
 	before(function () {
 		if (process.env.UT_LOG_LEVEL) {
@@ -26,7 +28,7 @@ describe('BuildSystem', function () {
 		testRunner.runCase(testCases.buildPrototypeWithDirectoryOption)
 	})
 
-	it('should provide list of generators', async function () {
+	it('should provide list of generators', { timeout: BUILD_TIMEOUT }, async function () {
 		const gens = await CMake.getGenerators()
 		assert(Array.isArray(gens))
 		assert(gens.length > 0)
@@ -38,23 +40,23 @@ describe('BuildSystem', function () {
 		)
 	})
 
-	it('should rebuild prototype if cwd is the source directory', async function () {
+	it('should rebuild prototype if cwd is the source directory', { timeout: BUILD_TIMEOUT }, async function () {
 		await testCases.buildPrototype2WithCWD()
 	})
 
-	it('should build prototpye with nodeapi', async function () {
+	it('should build prototpye with nodeapi', { timeout: BUILD_TIMEOUT }, async function () {
 		await testCases.buildPrototypeNapi()
 	})
 
-	it('should run with old GNU compilers', async function () {
+	it('should run with old GNU compilers', { timeout: BUILD_TIMEOUT }, async function () {
 		await testCases.shouldConfigurePreC11Properly()
 	})
 
-	it('should configure with custom option', async function () {
+	it('should configure with custom option', { timeout: BUILD_TIMEOUT }, async function () {
 		await testCases.configureWithCustomOptions()
 	})
 
-	it('should forward extra arguments to CMake', async function () {
+	it('should forward extra arguments to CMake', { timeout: BUILD_TIMEOUT }, async function () {
 		await testCases.shouldForwardExtraCMakeArgs()
 	})
 })

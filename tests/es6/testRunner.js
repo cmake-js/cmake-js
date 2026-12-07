@@ -6,6 +6,9 @@ const environment = lib.environment
 const log = require('../../lib/logger')
 const util = require('util')
 
+// Per test, as a timeout for the whole run would be hit on slower CI runners
+const BUILD_TIMEOUT = 5 * 60 * 1000
+
 function* generateRuntimeOptions() {
 	// Newer versions don't publish 32bit windows libraries
 	const hasWin32Libs = (arch) => !environment.isWin || arch !== 'ia32'
@@ -122,7 +125,7 @@ const testRunner = {
 	runCase: function (testCase, options) {
 		for (const testOptions of generateOptions()) {
 			const currentOptions = { ...testOptions, ...(options || {}) }
-			it('should build with: ' + util.inspect(currentOptions), async function () {
+			it('should build with: ' + util.inspect(currentOptions), { timeout: BUILD_TIMEOUT }, async function () {
 				log.info('TEST', 'Running case for options of: ' + util.inspect(currentOptions))
 				await testCase(currentOptions)
 			})
