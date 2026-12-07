@@ -179,4 +179,18 @@ describe('downloader', function () {
 		assert.strictEqual(fs.readFileSync(dest, 'utf8'), 'previous good file')
 		assert.strictEqual(fs.existsSync(dest + '.' + process.pid + '.tmp'), false)
 	})
+
+	it('should not write through a symlink at the temporary file path', async function () {
+		const dir = freshDest('file-symlink')
+		const dest = path.join(dir, 'node.lib')
+		const victim = path.join(dir, 'victim')
+		fs.writeFileSync(victim, 'untouched')
+		fs.symlinkSync(victim, dest + '.' + process.pid + '.tmp')
+
+		// Simulate the symlink being planted after the stale temporary file is removed
+		const downloader = new Downloader()
+		downloader._removeTempFile = async () => {}
+		await assert.rejects(downloader.downloadFile(baseUrl + '/headers.tar.gz', { path: dest }), /EEXIST/)
+		assert.strictEqual(fs.readFileSync(victim, 'utf8'), 'untouched')
+	})
 })
