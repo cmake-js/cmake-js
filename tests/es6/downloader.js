@@ -19,7 +19,8 @@ function distOptions(cwd, hash, sum) {
 		sum: sum,
 		cwd: cwd,
 		strip: 1,
-		filter: function (entryPath) {
+		filter: function (entryPath, entry) {
+			if (entry.type !== 'File' && entry.type !== 'OldFile') return false
 			const ext = path.extname(entryPath)
 			return ext && ext.toLowerCase() === '.h'
 		},
@@ -42,6 +43,8 @@ describe('downloader', function () {
 		fs.mkdirSync(path.join(srcDir, 'node-v1.0.0', 'include', 'node'), { recursive: true })
 		fs.writeFileSync(path.join(srcDir, 'node-v1.0.0', 'include', 'node', 'node_api.h'), HEADER)
 		fs.writeFileSync(path.join(srcDir, 'node-v1.0.0', 'README.md'), 'not a header\n')
+		// Only regular files are extracted, never links (node-tar itself rejects links escaping the directory)
+		fs.symlinkSync('node_api.h', path.join(srcDir, 'node-v1.0.0', 'include', 'node', 'link.h'))
 		const archive = path.join(workDir, 'headers.tar.gz')
 		await tar.create({ gzip: true, file: archive, cwd: srcDir }, ['node-v1.0.0'])
 		const body = fs.readFileSync(archive)
@@ -87,6 +90,7 @@ describe('downloader', function () {
 		assert.strictEqual(sum, archiveSum)
 		assert.strictEqual(fs.readFileSync(path.join(dest, 'include', 'node', 'node_api.h'), 'utf8'), HEADER)
 		assert.strictEqual(fs.existsSync(path.join(dest, 'README.md')), false)
+		assert.throws(() => fs.lstatSync(path.join(dest, 'include', 'node', 'link.h')), { code: 'ENOENT' })
 		assert.strictEqual(fs.existsSync(dest + '.tgz.' + process.pid + '.tmp'), false)
 	})
 
