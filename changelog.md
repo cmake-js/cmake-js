@@ -1,3 +1,36 @@
+# v9.0.0 - 07/12/26
+
+Breaking changes:
+
+- feat!: require Node.js `^22.22.2 || ^24.15.0 || >=26`
+- feat!: upgrade to tar 8 (Thanks to @aeoess)
+- feat!: the download cache has moved from `~/.cmake-js` to the platform cache directory (`$XDG_CACHE_HOME/cmake-js` or `~/.cache/cmake-js` on Linux, `~/Library/Caches/cmake-js` on macOS, `%LOCALAPPDATA%\cmake-js\Cache` on Windows). Set `CMAKE_JS_CACHE_DIR=~/.cmake-js` to keep using the old location, otherwise it can be deleted
+- feat!: command line arguments are now validated. Unknown options or commands, missing values, and an invalid `--parallel` or `--log-level` are errors rather than being silently ignored
+- feat!: `cmake_js_*` npm config options are now overridden by the command line, rather than combined with it, and are no longer also passed to CMake as variables
+- feat!: a `.npmrc` is only read from the project or workspace being built (plus the user and global npm config), rather than from any parent directory of the cwd. Previously one in a shared directory such as `/tmp` could inject CMake variables or cmake-js arguments into a build
+
+Features:
+
+- feat: add `--cache-dir` (`cacheDir` in the JavaScript API, `CMAKE_JS_CACHE_DIR` environment variable or `cmake_js_cache_dir` npm config) to choose the download cache location
+- feat: accept `--CD <name>=<value>` in addition to `--CD<name>=<value>`
+- feat: verify Electron downloads against `SHASUMS256.txt`
+- feat: support NW.js 0.111.3 and later
+
+Fixes:
+
+- fix: addons using the V8 api could crash in Electron (and other runtimes built with non-default V8 options), as they weren't compiled with matching defines. These are now read from the runtime headers, as node-gyp does
+- fix: download checksums were never verified. Archives are now verified before being extracted or cached
+- fix: an interrupted download could leave a broken cache, and concurrent builds could interfere with each other
+- fix: give up on downloads that stall, rather than hanging forever
+- fix: harden the download cache against tampering
+- fix: log to stderr, so stdout only contains the output of `print-*` commands (#360)
+- fix(windows): building against Node.js 24 and later headers failed with MSVC
+- fix(windows): support Visual Studio detection when paths contain an apostrophe
+- fix: `-GNinja` and `cmake_js_debug=true` no longer fail
+- fix: the JavaScript API no longer changes the process working directory when configuring
+- fix: report the signal when a process is killed, and don't print errors twice
+- chore: fewer dependencies, by using built-in Node.js features instead
+
 # v8.0.1 - 07/12/26
 
 - fix: compatibility with tar v8. The dependency remains `tar@^7`, but tar v8 can now be used via an override/resolution if desired (requires nodejs 22 or later) (Thanks to @aeoess)

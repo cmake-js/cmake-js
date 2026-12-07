@@ -21,7 +21,7 @@
 		"node-addon-api"
 	],
 	"main": "lib",
-	"version": "8.0.1",
+	"version": "9.0.0",
 	"author": "Gábor Mező aka unbornchikken",
 	"maintainers": [
 		{
@@ -62,9 +62,7 @@
 	"files": [
 		"lib",
 		"bin",
-		"*.md",
-		"bindings.js",
-		"bindings.d.ts"
+		"*.md"
 	],
 	"packageManager": "yarn@4.19.0"
 }
