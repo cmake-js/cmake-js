@@ -62,6 +62,31 @@ const testCases = {
 		const command = await buildSystem.getConfigureCommand()
 		assert.notEqual(command.indexOf('-Dfoo=bar'), -1, 'custom options added')
 	},
+	shouldMatchV8Abi: async function () {
+		const directory = path.resolve(path.join(__dirname, './prototype'))
+		const hasDefine = (command, define) => command.some((arg) => new RegExp(`[-/]D${define}\\b`).test(arg))
+
+		// Electron is built with pointer compression and the V8 sandbox, which changes the layout of V8 objects
+		const electron = await new BuildSystem({
+			directory,
+			runtime: 'electron',
+			runtimeVersion: '45.6.1',
+			arch: 'x64',
+		}).getConfigureCommand()
+		assert.ok(hasDefine(electron, 'V8_COMPRESS_POINTERS'), 'electron: V8_COMPRESS_POINTERS')
+		assert.ok(hasDefine(electron, 'V8_31BIT_SMIS_ON_64BIT_ARCH'), 'electron: V8_31BIT_SMIS_ON_64BIT_ARCH')
+		assert.ok(hasDefine(electron, 'V8_ENABLE_SANDBOX'), 'electron: V8_ENABLE_SANDBOX')
+
+		// Node.js is not
+		const node = await new BuildSystem({
+			directory,
+			runtime: 'node',
+			runtimeVersion: '26.14.0',
+			arch: 'x64',
+		}).getConfigureCommand()
+		assert.ok(!hasDefine(node, 'V8_COMPRESS_POINTERS'), 'node: no V8_COMPRESS_POINTERS')
+		assert.ok(!hasDefine(node, 'V8_ENABLE_SANDBOX'), 'node: no V8_ENABLE_SANDBOX')
+	},
 	shouldForwardExtraCMakeArgs: async function (options) {
 		options = {
 			directory: path.resolve(path.join(__dirname, './prototype')),

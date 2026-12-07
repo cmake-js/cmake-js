@@ -56,6 +56,10 @@ describe('BuildSystem', function () {
 		await testCases.configureWithCustomOptions()
 	})
 
+	it('should match the V8 ABI of the runtime', { timeout: BUILD_TIMEOUT }, async function () {
+		await testCases.shouldMatchV8Abi()
+	})
+
 	it('should forward extra arguments to CMake', { timeout: BUILD_TIMEOUT }, async function () {
 		await testCases.shouldForwardExtraCMakeArgs()
 	})
