@@ -1,5 +1,6 @@
 'use strict'
 
+const { describe, it, before, after } = require('node:test')
 const assert = require('assert')
 const lib = require('../../')
 const locateNAN = require('../../lib/locateNAN')
@@ -10,8 +11,6 @@ const testRunner = require('./testRunner')
 const testCases = require('./testCases')
 
 describe('BuildSystem', function () {
-	this.timeout(300000)
-
 	before(function () {
 		if (process.env.UT_LOG_LEVEL) {
 			log.level = process.env.UT_LOG_LEVEL

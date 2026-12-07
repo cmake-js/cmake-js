@@ -1,5 +1,6 @@
 'use strict'
 
+const { describe, it, before, after } = require('node:test')
 const assert = require('assert')
 const crypto = require('crypto')
 const fs = require('fs')

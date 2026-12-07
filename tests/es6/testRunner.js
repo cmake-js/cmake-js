@@ -1,5 +1,6 @@
 'use strict'
 
+const { it } = require('node:test')
 const lib = require('../../')
 const environment = lib.environment
 const log = require('../../lib/logger')

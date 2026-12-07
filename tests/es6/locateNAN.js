@@ -1,5 +1,6 @@
 'use strict'
 
+const { describe, it } = require('node:test')
 const locateNAN = require('../../lib/locateNAN')
 const path = require('path')
 const assert = require('assert')

@@ -16,12 +16,4 @@ module.exports = [
 			},
 		},
 	},
-	{
-		files: ['tests/**/*.js'],
-		languageOptions: {
-			globals: {
-				...globals.mocha,
-			},
-		},
-	},
 ]
