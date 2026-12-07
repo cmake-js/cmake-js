@@ -38,7 +38,7 @@
 		"cmake-js": "./bin/cmake-js"
 	},
 	"engines": {
-		"node": "^20.17.0 || >=22.9.0"
+		"node": ">=22.9.0"
 	},
 	"dependencies": {
 		"debug": "^4.4.3",
@@ -46,7 +46,7 @@
 		"node-api-headers": "^1.8.0",
 		"rc": "1.2.8",
 		"semver": "^7.7.3",
-		"tar": "^7.5.6",
+		"tar": "^8.1.2",
 		"url-join": "^4.0.1",
 		"which": "^6.0.0",
 		"yargs": "^17.7.2"
