@@ -40,4 +40,20 @@ describe('locateNAN', function () {
 		const nan = await locateNAN(dir)
 		assert.equal(nan, NAN_DIR)
 	})
+
+	it('should stop at the root of the filesystem', async function () {
+		// Pretend every directory (including the root) has a package.json, but nan is nowhere to be found
+		const fs = require('fs-extra')
+		const originalStat = fs.stat
+		fs.stat = async (p) => {
+			if (path.basename(p) === 'package.json') return { isFile: () => true, isDirectory: () => false }
+			throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
+		}
+		try {
+			const nan = await locateNAN(path.join(path.parse(PROJECT_DIR).root, 'app', 'node_modules', 'addon'))
+			assert.equal(nan, null)
+		} finally {
+			fs.stat = originalStat
+		}
+	})
 })
