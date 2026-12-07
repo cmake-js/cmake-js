@@ -79,6 +79,7 @@ describe('downloader', function () {
 		assert.strictEqual(sum, archiveSum)
 		assert.strictEqual(fs.readFileSync(path.join(dest, 'include', 'node', 'node_api.h'), 'utf8'), HEADER)
 		assert.strictEqual(fs.existsSync(path.join(dest, 'README.md')), false)
+		assert.strictEqual(fs.existsSync(dest + '.tgz.' + process.pid + '.tmp'), false)
 	})
 
 	it('should extract a tgz when no hash is requested', async function () {
@@ -97,11 +98,62 @@ describe('downloader', function () {
 		// Give any extraction still in flight time to write, so a late write is caught
 		await new Promise((resolve) => setTimeout(resolve, 200))
 		assert.deepStrictEqual(listFiles(dest), [])
+		assert.strictEqual(fs.existsSync(dest + '.tgz.' + process.pid + '.tmp'), false)
 	})
 
 	it('should not write anything when the download fails', async function () {
 		const dest = freshDest('notfound')
 		await assert.rejects(new Downloader().downloadTgz(baseUrl + '/missing.tar.gz', distOptions(dest, 'sha256')))
 		assert.deepStrictEqual(listFiles(dest), [])
+		assert.strictEqual(fs.existsSync(dest + '.tgz.' + process.pid + '.tmp'), false)
+	})
+
+	it('should not reuse a stale temporary file from an interrupted download', async function () {
+		const dest = freshDest('stale')
+		fs.writeFileSync(dest + '.tgz.' + process.pid + '.tmp', 'partial download')
+		const sum = await new Downloader().downloadTgz(baseUrl + '/headers.tar.gz', distOptions(dest, 'sha256', archiveSum))
+		assert.strictEqual(sum, archiveSum)
+		assert.strictEqual(fs.readFileSync(path.join(dest, 'include', 'node', 'node_api.h'), 'utf8'), HEADER)
+		assert.strictEqual(fs.existsSync(dest + '.tgz.' + process.pid + '.tmp'), false)
+	})
+
+	it('should keep a downloaded file when the checksum matches', async function () {
+		const dest = path.join(freshDest('file-match'), 'node.lib')
+		const sum = await new Downloader().downloadFile(baseUrl + '/headers.tar.gz', {
+			path: dest,
+			hash: 'sha256',
+			sum: archiveSum,
+		})
+		assert.strictEqual(sum, archiveSum)
+		assert.strictEqual(fs.existsSync(dest), true)
+		assert.strictEqual(fs.existsSync(dest + '.' + process.pid + '.tmp'), false)
+	})
+
+	it('should remove a downloaded file when the checksum does not match', async function () {
+		const dest = path.join(freshDest('file-mismatch'), 'node.lib')
+		await assert.rejects(
+			new Downloader().downloadFile(baseUrl + '/headers.tar.gz', {
+				path: dest,
+				hash: 'sha256',
+				sum: '0'.repeat(64),
+			}),
+			/SHA256 sum of download .* mismatch/,
+		)
+		assert.strictEqual(fs.existsSync(dest), false)
+		assert.strictEqual(fs.existsSync(dest + '.' + process.pid + '.tmp'), false)
+	})
+
+	it('should not replace an existing file when the checksum does not match', async function () {
+		const dest = path.join(freshDest('file-keep'), 'node.lib')
+		fs.writeFileSync(dest, 'previous good file')
+		await assert.rejects(
+			new Downloader().downloadFile(baseUrl + '/headers.tar.gz', {
+				path: dest,
+				hash: 'sha256',
+				sum: '0'.repeat(64),
+			}),
+		)
+		assert.strictEqual(fs.readFileSync(dest, 'utf8'), 'previous good file')
+		assert.strictEqual(fs.existsSync(dest + '.' + process.pid + '.tmp'), false)
 	})
 })
