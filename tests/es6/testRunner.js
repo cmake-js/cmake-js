@@ -7,46 +7,53 @@ const log = require('../../lib/logger')
 const util = require('util')
 
 function* generateRuntimeOptions() {
+	// Newer versions don't publish 32bit windows libraries
+	const hasWin32Libs = (arch) => !environment.isWin || arch !== 'ia32'
+
 	function* generateForNode(arch) {
-		if (arch !== 'arm64') {
-			yield {
-				runtime: 'node',
-				runtimeVersion: '14.0.0',
-				arch: arch,
-			}
-
-			yield {
-				runtime: 'node',
-				runtimeVersion: '16.0.0',
-				arch: arch,
-			}
-
-			yield {
-				runtime: 'node',
-				runtimeVersion: '18.13.0',
-				arch: arch,
-			}
+		// Oldest:
+		yield {
+			runtime: 'node',
+			runtimeVersion: '20.20.2',
+			arch: arch,
 		}
 
 		yield {
 			runtime: 'node',
-			runtimeVersion: '20.19.0',
+			runtimeVersion: '22.22.2',
 			arch: arch,
 		}
 
-		// Current:
-		yield {
-			runtime: 'node',
-			runtimeVersion: '22.9.0',
-			arch: arch,
+		if (hasWin32Libs(arch)) {
+			yield {
+				runtime: 'node',
+				runtimeVersion: '24.23.0',
+				arch: arch,
+			}
+
+			// Current:
+			yield {
+				runtime: 'node',
+				runtimeVersion: '26.14.0',
+				arch: arch,
+			}
 		}
 	}
 
 	function* generateForNWJS(arch) {
+		// Old style headers, not available for windows arm64
+		if (!environment.isWin || arch !== 'arm64') {
+			yield {
+				runtime: 'nw',
+				runtimeVersion: '0.64.0',
+				arch: arch,
+			}
+		}
+
 		// Latest:
 		yield {
 			runtime: 'nw',
-			runtimeVersion: '0.64.0',
+			runtimeVersion: '0.121.0',
 			arch: arch,
 		}
 	}
@@ -54,22 +61,22 @@ function* generateRuntimeOptions() {
 	function* generateForElectron(arch) {
 		yield {
 			runtime: 'electron',
-			runtimeVersion: '18.2.1',
+			runtimeVersion: '31.7.7',
 			arch: arch,
 		}
 
-		yield {
-			runtime: 'electron',
-			runtimeVersion: '31.7.7',
-			arch: arch,
+		if (hasWin32Libs(arch)) {
+			yield {
+				runtime: 'electron',
+				runtimeVersion: '45.6.1',
+				arch: arch,
+			}
 		}
 	}
 
 	function* generateForArch(arch) {
 		yield* generateForNode(arch)
-		if (!environment.isWin || arch !== 'arm64') {
-			yield* generateForNWJS(arch)
-		}
+		yield* generateForNWJS(arch)
 		yield* generateForElectron(arch)
 	}
 
