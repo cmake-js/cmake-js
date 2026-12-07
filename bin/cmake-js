@@ -22,7 +22,8 @@ for (const [key, value] of Object.entries(npmConfigData)) {
 	}
 }
 
-const yargs = require('yargs')
+const { hideBin } = require('yargs/helpers')
+const yargs = require('yargs')(hideBin(process.argv))
 	.usage('CMake.js ' + version + '\n\nUsage: $0 [<command>] [options]')
 	.version(version)
 	.command('install', 'Install Node.js distribution files if needed')
