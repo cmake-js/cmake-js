@@ -90,7 +90,7 @@ Options:
   - **Windows**:
     - [Visual C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/). If you installed nodejs with the installer, you can install these when prompted.
     - An alternate way is to install the [Chocolatey package manager](https://chocolatey.org/install), and run `choco install visualstudio2017-workload-vctools` in an Administrator Powershell
-    - If you have multiple versions installed, you can select a specific version with `npm config set msvs_version 2017` (Note: this will also affect `node-gyp`)
+    - If you have multiple versions installed, set the `npm_config_msvs_version` environment variable to select one, for example `2022`.
   - **Unix/Posix**:
     - Clang or GCC
     - Ninja or Make (Ninja will be picked if both present)
@@ -166,57 +166,21 @@ else()
 endif()
 ```
 
-### NPM Config Integration
+### `.npmrc` configuration
 
-You can set npm configuration options for CMake.js.
+Add CMake.js settings directly to your project's `.npmrc`, or to `~/.npmrc`
+for user defaults. npm 9 and newer reject these custom keys when passed to
+`npm config set`. CMake.js reads the entries from the file.
 
-For all users (global):
-
-```
-npm config set cmake_<key> <value> --global
-```
-
-For current user:
-
-```
-npm config set cmake_<key> <value>
+```ini
+cmake_js_G=Ninja
+cmake_FOO=bar
 ```
 
-CMake.js will set a variable named `"<key>"` to `<value>` (by using `-D<key>="<value>"` option). User settings will **overwrite** globals.
-
-UPDATE:
-
-You can set CMake.js command line arguments with npm config using the following pattern:
-
-```
-npm config set cmake_js_G "Visual Studio 56 Win128"
-```
-
-Which sets the CMake generator, basically defaults to:
-
-```
-cmake-js -G "Visual Studio 56 Win128"
-```
-
-#### Example:
-
-Enter at command prompt:
-
-```
-npm config set cmake_Foo="bar"
-```
-
-Then write to your CMakeLists.txt the following:
-
-```cmake
-message (STATUS ${Foo})
-```
-
-This will print during configure:
-
-```
---- bar
-```
+The `cmake_js_` prefix sets CMake.js options, such as the generator above.
+The `cmake_` prefix sets CMake variables, so `cmake_FOO=bar` passes
+`-DFOO=bar` to CMake. Project settings override user defaults. Options supplied
+on the CMake.js command line override corresponding settings in `.npmrc`.
 
 ### Custom CMake options
 
@@ -256,11 +220,13 @@ The location can be changed with any of the following:
 
 - the `--cache-dir <path>` command line argument (or `cacheDir` option when using the JavaScript API)
 - the `CMAKE_JS_CACHE_DIR` environment variable
-- npm config: `npm config set cmake_js_cache_dir <path>`
+- an `.npmrc` entry such as `cmake_js_cache_dir=~/.cache/cmake-js`
 
 A leading `~` is expanded to your home directory.
 
-Before v9, CMake.js used `~/.cmake-js`. To keep using that location, set `CMAKE_JS_CACHE_DIR=~/.cmake-js` or `npm config set cmake_js_cache_dir ~/.cmake-js`. Otherwise, the old directory is no longer used and can be safely deleted.
+Before v9, CMake.js used `~/.cmake-js`. To keep using that location, set
+`CMAKE_JS_CACHE_DIR=~/.cmake-js` in your environment or add
+`cmake_js_cache_dir=~/.cmake-js` to your `.npmrc`.
 
 ### Runtimes
 
